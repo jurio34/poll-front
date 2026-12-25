@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Link, useNavigate } from 'react-router'
 import { ApiError, createPoll } from '../api'
 import { recentPolls } from '../storage'
-import { describeDeadline, fromApiDate, toApiDate, toInputDate } from '../time'
+import { describeDeadline, fromApiDate, toApiDate } from '../time'
 
 const MIN_OPTIONS = 2
 const MAX_OPTIONS = 5
@@ -11,8 +11,8 @@ const HOUR = 3_600_000
 const DURATIONS = [
   { id: 'hour', label: '1 hora', ms: HOUR },
   { id: 'day', label: '1 dia', ms: 24 * HOUR },
+  // A API recusa prazos maiores que 1 semana.
   { id: 'week', label: '1 semana', ms: 7 * 24 * HOUR },
-  { id: 'custom', label: 'Outra data', ms: 0 },
 ]
 
 export function CreatePoll() {
@@ -20,7 +20,6 @@ export function CreatePoll() {
   const [question, setQuestion] = useState('')
   const [options, setOptions] = useState(['', ''])
   const [duration, setDuration] = useState('day')
-  const [customDate, setCustomDate] = useState(() => toInputDate(new Date(Date.now() + 48 * HOUR)))
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [recent] = useState(recentPolls)
@@ -58,13 +57,12 @@ export function CreatePoll() {
     event.preventDefault()
     const labels = options.map((o) => o.trim()).filter(Boolean)
     const preset = DURATIONS.find((d) => d.id === duration)!
-    const closesAt = preset.ms ? new Date(Date.now() + preset.ms) : new Date(customDate)
+    const closesAt = new Date(Date.now() + preset.ms)
 
     if (!question.trim()) return setError('Escreva a pergunta.')
     if (labels.length < MIN_OPTIONS) return setError('Preencha pelo menos duas opções.')
     if (new Set(labels.map((l) => l.toLowerCase())).size < labels.length)
       return setError('Há opções repetidas. Mude uma delas.')
-    if (!(closesAt.getTime() > Date.now())) return setError('Escolha uma data no futuro.')
 
     setError('')
     setSending(true)
@@ -178,15 +176,6 @@ export function CreatePoll() {
               </label>
             ))}
           </div>
-          {duration === 'custom' && (
-            <input
-              type="datetime-local"
-              aria-label="Data e hora de encerramento"
-              min={toInputDate(new Date())}
-              value={customDate}
-              onChange={(e) => setCustomDate(e.target.value)}
-            />
-          )}
         </fieldset>
 
         {error && (

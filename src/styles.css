@@ -298,7 +298,7 @@ textarea:hover {
 
 .segments {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.25rem;
   padding: 0.25rem;
   background: var(--tint);
@@ -532,12 +532,6 @@ form.sheet > .button {
 
   .recent {
     margin-top: 2rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .segments {
-    grid-template-columns: 1fr 1fr;
   }
 }
 
